@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Connect - Bridging Needs with Generosity</title>
+    
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        /* Your existing CSS styles - keep them exactly the same */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a2332 0%, #0f1419 50%, #1a2332 100%);
+            color: #e5e7eb;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: rgba(15, 20, 25, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(34, 197, 94, 0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: #9ca3af;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: #22c55e;
+        }
+
+        .auth-section {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-info {
+            color: #22c55e;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Keep all your existing CSS styles from the original file */
+        .hero {
+            text-align: center;
+            padding: 4rem 0 6rem 0;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: #9ca3af;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .role-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .role-card {
+            background: rgba(26, 35, 50, 0.8);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            border-radius: 16px;
+            padding: 2.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .role-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(34, 197, 94, 0.4);
+            box-shadow: 0 20px 40px rgba(34, 197, 94, 0.1);
+        }
+
+        .role-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem auto;
+            font-size: 1.5rem;
+        }
+
+        .role-card h3 {
+            font-size: 1.5rem;
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+
+        .role-card p {
+            color: #9ca3af;
+            line-height: 1.6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .stat-card {
+            background: rgba(26, 35, 50, 0.6);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #22c55e;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        /* Add all your other existing CSS styles here... */
+        .form-section {
+            background: rgba(26, 35, 50, 0.6);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            color: #9ca3af;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            color: #e5e7eb;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            background: rgba(15, 20, 25, 0.8);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 8px;
+            padding: 0.75rem;
+            color: #e5e7eb;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(34, 197, 94, 0.2);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            border-radius: 20px;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .data-list {
+            background: rgba(26, 35, 50, 0.6);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .data-list h3 {
+            color: #ffffff;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .data-item {
+            background: rgba(15, 20, 25, 0.6);
+            border: 1px solid rgba(75, 85, 99, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .data-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-verified {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .status-unverified {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .urgency-high {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .urgency-medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .urgency-low {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .owner-badge {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .utility-bar {
+            background: rgba(26, 35, 50, 0.6);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            background: rgba(15, 20, 25, 0.8);
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 8px;
+            padding: 0.75rem;
+            color: #e5e7eb;
+        }
+
+        .ledger {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: rgba(15, 20, 25, 0.4);
+            border-radius: 8px;
+        }
+
+        .ledger-item {
+            background: rgba(26, 35, 50, 0.6);
+            border-left: 3px solid #22c55e;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .timestamp {
+            color: #6b7280;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #22c55e;
+        }
+
+        .auth-required {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        .alert-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+        }
+
+        /* Modal styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(26, 35, 50, 0.95);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            color: #ffffff;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">CC</div>
+                Community Connect
+            </div>
+            <nav class="nav-links">
+                <a class="nav-link active" onclick="showSection('home')">Home</a>
+                <a class="nav-link" onclick="showSection('donor')">Become a Donor</a>
+                <a class="nav-link" onclick="showSection('request')">Request Help</a>
+                <a id="matchingNav" class="nav-link" onclick="showSection('matching')" style="display:none;">
+                    Browse & Match
+                </a>
+            </nav>
+            
+            <div class="auth-section">
+                <div id="userInfo" class="user-info" style="display: none;"></div>
+                <button id="loginBtn" class="btn btn-secondary btn-small" onclick="showLoginModal()">Log In</button>
+                <button id="registerBtn" class="btn btn-primary btn-small" onclick="showRegisterModal()">Register</button>
+                <button id="logoutBtn" class="btn btn-danger btn-small" onclick="logout()" style="display: none;">Log Out</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Log In</h2>
+                <button class="close-btn" onclick="closeModal('loginModal')">&times;</button>
+            </div>
+            <div id="loginError" class="alert alert-error" style="display: none;"></div>
+            <div class="form-group">
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" placeholder="Your password" required>
+            </div>
+            <button class="btn btn-primary" onclick="login()" style="margin-top: 1rem; width: 100%;">Log In</button>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Register</h2>
+                <button class="close-btn" onclick="closeModal('registerModal')">&times;</button>
+            </div>
+            <div id="registerError" class="alert alert-error" style="display: none;"></div>
+            <div id="registerSuccess" class="alert alert-success" style="display: none;"></div>
+            <div class="form-group">
+                <label for="registerEmail">Email</label>
+                <input type="email" id="registerEmail" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+                <label for="registerPassword">Password</label>
+                <input type="password" id="registerPassword" placeholder="Choose a strong password" required>
+            </div>
+            <div class="form-group">
+                <label for="registerConfirmPassword">Confirm Password</label>
+                <input type="password" id="registerConfirmPassword" placeholder="Confirm your password" required>
+            </div>
+            <button class="btn btn-primary" onclick="register()" style="margin-top: 1rem; width: 100%;">Register</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Home Section -->
+        <div id="home" class="section active">
+            <div class="hero" style="padding-bottom:2rem;">
+                <h1>Welcome to Community Connect</h1>
+                <p>
+                    <b>Community Connect</b> is a platform dedicated to bridging the gap between those in need and those willing to help. 
+                    Whether you want to offer support or are seeking assistance, our mission is to make generosity accessible, transparent, and impactful.
+                </p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="donorCount">0</div>
+                    <div class="stat-label">Registered Donors</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="requestCount">0</div>
+                    <div class="stat-label">Help Requests</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="matchedCount">0</div>
+                    <div class="stat-label">Successful Matches</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="contributionCount">0</div>
+                    <div class="stat-label">Total Contributions</div>
+                </div>
+            </div>
+
+            <div class="role-cards" style="margin-top:3rem;">
+                <div class="role-card" onclick="showSection('donor')">
+                    <div class="role-icon">💚</div>
+                    <h3>I am a Donor</h3>
+                    <p>Offer your support and make a difference in your community.</p>
+                </div>
+                <div class="role-card" onclick="showSection('request')">
+                    <div class="role-icon">🤝</div>
+                    <h3>I am a Help Seeker</h3>
+                    <p>Find the assistance you need from our generous community.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Donor Section -->
+        <div id="donor" class="section">
+            <div class="form-section">
+                <h2 class="section-title">Become a Donor</h2>
+                <p class="section-subtitle">Fill out the form below to register as a donor and start making a difference.</p>
+                
+                <div id="donorAuthRequired" class="auth-required" style="display: none;">
+                    <p>Please <a href="#" onclick="showLoginModal()" style="color: #22c55e;">log in</a> or <a href="#" onclick="showRegisterModal()" style="color: #22c55e;">register</a> to become a donor.</p>
+                </div>
+
+                <div id="donorForm" style="display: none;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="donorName">Full Name *</label>
+                            <input type="text" id="donorName" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="donorContact">Email/Phone *</label>
+                            <input type="text" id="donorContact" placeholder="your@email.com or phone number" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="resourceType">Resource Type *</label>
+                            <select id="resourceType" required>
+                                <option value="">Select a category</option>
+                                <option value="Medical Assistance">Medical Assistance</option>
+                                <option value="Food & Supplies">Food & Supplies</option>
+                                <option value="Housing Support">Housing Support</option>
+                                <option value="Education">Education</option>
+                                <option value="Emergency Relief">Emergency Relief</option>
+                                <option value="Transportation">Transportation</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="maxCapacity">Maximum Capacity</label>
+                            <input type="text" id="maxCapacity" placeholder="e.g., 10 meals/week, $500/month">
+                        </div>
+                        <div class="form-group" style="grid-column: 1/-1;">
+                            <label for="donorNotes">Additional Notes</label>
+                            <textarea id="donorNotes" rows="3" placeholder="Any additional information about your donation capacity or preferences"></textarea>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="registerDonor()">
+                        ▶ Register as Donor
+                    </button>
+                </div>
+            </div>
+
+            <div class="data-list">
+                <h3>Registered Donors</h3>
+                <div id="donorList">
+                    <div class="loading">Loading donors...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Request Section -->
+        <div id="request" class="section">
+            <div class="form-section">
+                <h2 class="section-title">Request Help</h2>
+                <p class="section-subtitle">Fill out the form below to let others know what you need.</p>
+                
+                <div id="requestAuthRequired" class="auth-required" style="display: none;">
+                    <p>Please <a href="#" onclick="showLoginModal()" style="color: #22c55e;">log in</a> or <a href="#" onclick="showRegisterModal()" style="color: #22c55e;">register</a> to submit a request.</p>
+                </div>
+
+                <div id="requestForm" style="display: none;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="requesterName">Your Name *</label>
+                            <input type="text" id="requesterName" placeholder="Enter your name" required>
+                        </div>
+                        
+
+                        <div class="form-group">
+                            <label for="category">Category *</label>
+                            <select id="category" required>
+                                <option value="">Select a category</option>
+                                <option value="Medical Assistance">Medical Assistance</option>
+                                <option value="Food & Supplies">Food & Supplies</option>
+                                <option value="Housing Support">Housing Support</option>
+                                <option value="Education">Education</option>
+                                <option value="Emergency Relief">Emergency Relief</option>
+                                <option value="Transportation">Transportation</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="urgency">Urgency Level *</label>
+                            <select id="urgency" required>
+                                <option value="">Select urgency level</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="quantity">Quantity/Amount Required *</label>
+                            <input type="text" id="quantity" placeholder="e.g., 5 meals, $200, 2 laptops" required>
+                        </div>
+                        <div class="form-group" style="grid-column: 1/-1;">
+                            <label for="description">Description *</label>
+                            <textarea id="description" rows="3" placeholder="Describe your needs in detail." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="submitRequest()">
+                        ▶ Submit Request
+                    </button>
+                </div>
+            </div>
+
+            <div class="utility-bar">
+                <input type="text" id="requestSearch" class="search-input" placeholder="Search requests..." oninput="filterRequests()">
+                <select id="categoryFilter" onchange="filterRequests()">
+                    <option value="">All Categories</option>
+                    <option value="Medical Assistance">Medical Assistance</option>
+                    <option value="Food & Supplies">Food & Supplies</option>
+                    <option value="Housing Support">Housing Support</option>
+                    <option value="Education">Education</option>
+                    <option value="Emergency Relief">Emergency Relief</option>
+                    <option value="Transportation">Transportation</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Other">Other</option>
+                </select>
+                <select id="urgencyFilter" onchange="filterRequests()">
+                    <option value="">All Urgency</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+
+            <div class="data-list">
+                <h3>Browse Requests</h3>
+                <div id="requestList">
+                    <div class="loading">Loading requests...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Matching Section -->
+        <div id="matching" class="section">
+            <div class="form-section">
+                <h2 class="section-title">Matching & Transparency</h2>
+                <p class="section-subtitle">Connect donors with needs through automated matching or manual pledges.</p>
+                
+                <div id="matchingAuthRequired" class="auth-required" style="display: none;">
+                    <p>Please <a href="#" onclick="showLoginModal()" style="color: #22c55e;">log in</a> to access matching features.</p>
+                </div>
+
+                <div id="matchingContent" style="display: none;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+                        <div>
+                            <h3 style="color: #22c55e; margin-bottom: 1rem;">🤖 Automated Matching</h3>
+                            <p style="margin-bottom: 1rem; color: #9ca3af;">Our intelligent system connects donors with compatible needs.</p>
+                            <button class="btn btn-primary" onclick="autoMatch()">Auto-Match Donors</button>
+                        </div>
+                        
+                        <div>
+                            <h3 style="color: #22c55e; margin-bottom: 1rem;">🎯 Manual Pledge</h3>
+                            <div class="form-grid" style="margin-bottom: 1rem;">
+                                <div class="form-group">
+                                    <label for="donorSelect">Select Donor</label>
+                                    <select id="donorSelect"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="requestSelect">Select Request</label>
+                                    <select id="requestSelect"></select>
+                                </div>
+                                <div class="form-group" style="grid-column: 1/-1;">
+                                    <label for="pledgeAmount">Pledge Amount/Quantity</label>
+                                    <input type="text" id="pledgeAmount" placeholder="e.g., 5 meals, $100">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="manualPledge()">Make Manual Pledge</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-list">
+                <h3>📊 Transparency Ledger</h3>
+                <p style="color: #9ca3af; margin-bottom: 1.5rem;">Complete chronological log of all contributions and their impact.</p>
+                <div id="ledger" class="ledger">
+                    <div class="loading">Loading ledger...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ REPLACE THESE WITH YOUR ACTUAL SUPABASE CREDENTIALS
+       const SUPABASE_URL = 'masked';
+       const SUPABASE_ANON_KEY = 'masked'; // Your actual key
+        
+        // Initialize Supabase
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Global state
+        let currentUser = null;
+        let appData = {
+            donors: [],
+            requests: [],
+            ledger: []
+        };
+
+        // Initialize the application
+        async function init() {
+            // Check if user is already logged in
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+                currentUser = user;
+                updateAuthUI();
+            }
+
+            // Listen for auth changes
+            supabase.auth.onAuthStateChange((event, session) => {
+                if (event === 'SIGNED_IN') {
+                    currentUser = session.user;
+                    updateAuthUI();
+                    loadAllData();
+                } else if (event === 'SIGNED_OUT') {
+                    currentUser = null;
+                    updateAuthUI();
+                    loadAllData();
+                }
+            });
+
+            await loadAllData();
+            updateStats();
+            updateSelects();
+            updateAuthUI();
+        }
+
+        // Authentication functions
+        async function register() {
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+
+            // Clear previous messages
+            document.getElementById('registerError').style.display = 'none';
+            document.getElementById('registerSuccess').style.display = 'none';
+
+            if (!email || !password || !confirmPassword) {
+                showError('registerError', 'Please fill in all fields.');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showError('registerError', 'Passwords do not match.');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('registerError', 'Password must be at least 6 characters long.');
+                return;
+            }
+
+            try {
+                const { data, error } = await supabase.auth.signUp({
+                    email: email,
+                    password: password
+                });
+
+                if (error) throw error;
+
+                document.getElementById('registerSuccess').textContent = 'Registration successful! Please check your email to verify your account.';
+                document.getElementById('registerSuccess').style.display = 'block';
+                
+                // Clear form
+                document.getElementById('registerEmail').value = '';
+                document.getElementById('registerPassword').value = '';
+                document.getElementById('registerConfirmPassword').value = '';
+            } catch (error) {
+                showError('registerError', error.message);
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            document.getElementById('loginError').style.display = 'none';
+
+            if (!email || !password) {
+                showError('loginError', 'Please fill in all fields.');
+                return;
+            }
+
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+                if (error) throw error;
+
+                closeModal('loginModal');
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+            } catch (error) {
+                showError('loginError', error.message);
+            }
+        }
+
+        async function logout() {
+            try {
+                await supabase.auth.signOut();
+            } catch (error) {
+                console.error('Error logging out:', error);
+            }
+        }
+
+        // UI Helper functions
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function isAdminUser(user) {
+    // Example: treat a specific email as admin
+    return user && user.email === "admin@test.com";
+        }
+
+        function updateAuthUI() {
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const userInfo = document.getElementById('userInfo');
+            const matchingNav = document.getElementById('matchingNav');
+
+
+            // Update form visibility
+            const donorForm = document.getElementById('donorForm');
+            const donorAuthRequired = document.getElementById('donorAuthRequired');
+            const requestForm = document.getElementById('requestForm');
+            const requestAuthRequired = document.getElementById('requestAuthRequired');
+            const matchingContent = document.getElementById('matchingContent');
+            const matchingAuthRequired = document.getElementById('matchingAuthRequired');
+
+            if (currentUser) {
+                // User is logged in
+                loginBtn.style.display = 'none';
+                registerBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-flex';
+                userInfo.style.display = 'block';
+                userInfo.textContent = `Welcome, ${currentUser.email}`;
+
+                if (isAdminUser(currentUser)) {
+                    matchingNav.style.display = 'inline-flex';
+                } else {
+                    matchingNav.style.display = 'none';
+                }
+
+
+
+                // Auto-fill donor email and make it read-only
+                const donorContact = document.getElementById('donorContact');
+                if (donorContact) {
+                    donorContact.value = currentUser.email;
+                    donorContact.readOnly = true;
+                }
+
+                // Show forms
+                donorForm.style.display = 'block';
+                donorAuthRequired.style.display = 'none';
+                requestForm.style.display = 'block';
+                requestAuthRequired.style.display = 'none';
+                matchingContent.style.display = 'block';
+                matchingAuthRequired.style.display = 'none';
+            } else {
+                // User is not logged in
+                loginBtn.style.display = 'inline-flex';
+                registerBtn.style.display = 'inline-flex';
+                logoutBtn.style.display = 'none';
+                userInfo.style.display = 'none';
+                matchingNav.style.display = 'none';
+
+                // Clear donorContact and make it editable
+                const donorContact = document.getElementById('donorContact');
+                if (donorContact) {
+                    donorContact.value = '';
+                    donorContact.readOnly = false;
+                }
+
+                // Hide forms, show auth required messages
+                donorForm.style.display = 'none';
+                donorAuthRequired.style.display = 'block';
+                requestForm.style.display = 'none';
+                requestAuthRequired.style.display = 'block';
+                matchingContent.style.display = 'none';
+                matchingAuthRequired.style.display = 'block';
+            }
+        }
+
+        function showLoginModal() {
+            document.getElementById('loginModal').classList.add('active');
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        function showRegisterModal() {
+            document.getElementById('registerModal').classList.add('active');
+            document.getElementById('registerError').style.display = 'none';
+            document.getElementById('registerSuccess').style.display = 'none';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Load all data from Supabase
+        async function loadAllData() {
+            await Promise.all([
+                loadDonors(),
+                loadRequests(),
+                loadLedger()
+            ]);
+        }
+
+        // Load donors from Supabase
+        async function loadDonors() {
+            try {
+                const { data, error } = await supabase
+                    .from('donors')
+                    .select('*')
+                    .order('date_registered', { ascending: false });
+
+                if (error) throw error;
+                appData.donors = data || [];
+                displayDonors();
+            } catch (error) {
+                console.error('Error loading donors:', error);
+                document.getElementById('donorList').innerHTML = '<div class="empty-state">Error loading donors</div>';
+            }
+        }
+
+        // Load requests from Supabase
+        async function loadRequests() {
+            try {
+                const { data, error } = await supabase
+                    .from('requests')
+                    .select('*')
+                    .order('date_requested', { ascending: false });
+
+                if (error) throw error;
+                appData.requests = data || [];
+                displayRequests();
+            } catch (error) {
+                console.error('Error loading requests:', error);
+                document.getElementById('requestList').innerHTML = '<div class="empty-state">Error loading requests</div>';
+            }
+        }
+
+        // Load ledger from Supabase
+        async function loadLedger() {
+            try {
+                const { data, error } = await supabase
+                    .from('ledger')
+                    .select('*')
+                    .order('date_created', { ascending: false });
+
+                if (error) throw error;
+                appData.ledger = data || [];
+                displayLedger();
+            } catch (error) {
+                console.error('Error loading ledger:', error);
+                document.getElementById('ledger').innerHTML = '<div class="empty-state">Error loading ledger</div>';
+            }
+        }
+
+        // Register donor with Supabase
+        async function registerDonor() {
+            if (!currentUser) {
+                alert('Please log in to register as a donor.');
+                return;
+            }
+
+            const name = document.getElementById('donorName').value.trim();
+            const contact = document.getElementById('donorContact').value.trim();
+            const resourceType = document.getElementById('resourceType').value;
+            const maxCapacity = document.getElementById('maxCapacity').value.trim();
+            const notes = document.getElementById('donorNotes').value.trim();
+
+            if (!name || !contact || !resourceType) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            try {
+                const { data, error } = await supabase
+                    .from('donors')
+                    .insert([{
+                        user_id: currentUser.id,
+                        name,
+                        contact,
+                        resource_type: resourceType,
+                        max_capacity: maxCapacity,
+                        notes
+                    }])
+                    .select();
+
+                if (error) throw error;
+
+                // Clear form
+                document.getElementById('donorName').value = '';
+                document.getElementById('donorContact').value = '';
+                document.getElementById('resourceType').value = '';
+                document.getElementById('maxCapacity').value = '';
+                document.getElementById('donorNotes').value = '';
+
+                // Reload data
+                await loadDonors();
+                updateStats();
+                updateSelects();
+                
+                alert('Donor registered successfully!');
+            } catch (error) {
+                console.error('Error registering donor:', error);
+                alert('Error registering donor: ' + error.message);
+            }
+        }
+
+        // Submit request with Supabase
+ async function submitRequest() {
+    if (!currentUser) {
+        alert('Please log in to submit a request.');
+        return;
+    }
+
+    const name = document.getElementById('requesterName').value.trim();
+    const category = document.getElementById('category').value;
+    const urgency = document.getElementById('urgency').value;
+    const quantity = document.getElementById('quantity').value.trim();
+    const description = document.getElementById('description').value.trim();
+
+    if (!name || !category || !urgency || !quantity || !description) {
+        alert('Please fill in all required fields.');
+        return;
+    }
+
+    try {
+        const { data, error } = await supabase
+            .from('requests')
+            .insert([{
+                user_id: currentUser.id,
+                name,
+                category,
+                urgency,
+                quantity,
+                description
+            }])
+            .select();
+
+        if (error) throw error;
+
+        // Clear form
+        document.getElementById('requesterName').value = '';
+        document.getElementById('category').value = '';
+        document.getElementById('urgency').value = '';
+        document.getElementById('quantity').value = '';
+        document.getElementById('description').value = '';
+
+        await loadRequests();
+        updateStats();
+        updateSelects();
+
+        alert('Request submitted successfully!');
+    } catch (error) {
+        console.error('Error submitting request:', error);
+        alert('Error submitting request: ' + error.message);
+    }
+}
+
+
+
+        // Manual pledge with Supabase
+        async function manualPledge() {
+            if (!currentUser) {
+                alert('Please log in to make a pledge.');
+                return;
+            }
+
+            const donorId = document.getElementById('donorSelect').value;
+            const requestId = document.getElementById('requestSelect').value;
+            const pledgeAmount = document.getElementById('pledgeAmount').value.trim();
+
+            if (!donorId || !requestId || !pledgeAmount) {
+                alert('Please select donor, request, and enter pledge amount.');
+                return;
+            }
+
+            const donor = appData.donors.find(d => d.id == donorId);
+            const request = appData.requests.find(r => r.id == requestId);
+
+            if (!donor || !request) {
+                alert('Invalid donor or request.');
+                return;
+            }
+
+            try {
+                // Mark request as fulfilled
+                await supabase
+                    .from('requests')
+                    .update({ fulfilled: true })
+                    .eq('id', requestId);
+
+                // Add to ledger
+                await supabase
+                    .from('ledger')
+                    .insert([{
+                        donor_user_id: donor.user_id,
+                        request_user_id: request.user_id,
+                        donor_name: donor.name,
+                        request_name: request.name,
+                        resource_type: donor.resource_type,
+                        category: request.category,
+                        amount: pledgeAmount,
+                        amount_num: parseInt(pledgeAmount) || 1,
+                        match_type: 'Manual'
+                    }]);
+
+                // Reload data
+                await loadAllData();
+                updateStats();
+                updateSelects();
+                
+                document.getElementById('pledgeAmount').value = '';
+                alert('Manual pledge recorded successfully!');
+            } catch (error) {
+                console.error('Error creating pledge:', error);
+                alert('Error creating pledge: ' + error.message);
+            }
+        }
+
+        // Auto match with Supabase
+        async function autoMatch() {
+    if (!currentUser || !isAdminUser(currentUser)) {
+        alert('Only admins can use auto-match.');
+        return;
+    }
+
+    let matched = 0;
+
+    for (const request of appData.requests) {
+        if (request.fulfilled) continue;
+
+        const donor = appData.donors.find(d => d.resource_type === request.category);
+        if (donor) {
+            try {
+                // Mark request as fulfilled
+                await supabase
+                    .from('requests')
+                    .update({ fulfilled: true })
+                    .eq('id', request.id);
+
+                // Add to ledger
+                await supabase
+                    .from('ledger')
+                    .insert([{
+                        donor_user_id: donor.user_id,
+                        request_user_id: request.user_id,
+                        donor_name: donor.name,
+                        request_name: request.name,
+                        resource_type: donor.resource_type,
+                        category: request.category,
+                        amount: request.quantity,
+                        amount_num: parseInt(request.quantity) || 1,
+                        match_type: 'Auto'
+                    }]);
+
+                matched++;
+            } catch (error) {
+                console.error('Error in auto match:', error);
+            }
+        }
+    }
+
+    // Reload data
+    await loadAllData();
+    updateStats();
+    updateSelects();
+
+    alert(matched ? `${matched} requests matched!` : 'No matches found.');
+}
+
+
+        // Display functions
+        function displayDonors() {
+            const donorList = document.getElementById('donorList');
+            if (!appData.donors.length) {
+                donorList.innerHTML = '<div class="empty-state">No donors registered yet.</div>';
+                return;
+            }
+            donorList.innerHTML = appData.donors.map(donor => `
+                <div class="data-item">
+                    <div class="data-content">
+                        <strong>${donor.name}</strong> 
+                        <span class="status-badge status-verified">Donor</span>
+                        ${currentUser && donor.user_id === currentUser.id ? '<span class="status-badge owner-badge">Your Donation</span>' : ''}
+                        <br>
+                        <span>${donor.contact}</span><br>
+                        <span><b>Resource:</b> ${donor.resource_type}${donor.max_capacity ? `, <b>Capacity:</b> ${donor.max_capacity}` : ''}</span><br>
+                        ${donor.notes ? `<span><b>Notes:</b> ${donor.notes}</span><br>` : ''}
+                        <span class="timestamp">Registered: ${new Date(donor.date_registered).toLocaleString()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayRequests(filtered = null) {
+            const requestList = document.getElementById('requestList');
+            const requests = filtered || appData.requests;
+            
+            if (!requests.length) {
+                requestList.innerHTML = '<div class="empty-state">No requests found.</div>';
+                return;
+            }
+            requestList.innerHTML = requests.map(req => `
+                <div class="data-item">
+                    <div class="data-content">
+                        <strong>${req.name}</strong>
+                        <span class="status-badge ${req.verified ? 'status-verified' : 'status-unverified'}">${req.verified ? 'Verified' : 'Unverified'}</span>
+                        <span class="status-badge urgency-${req.urgency.toLowerCase()}">${req.urgency} Urgency</span>
+                        ${req.fulfilled ? '<span class="status-badge" style="background: rgba(59, 130, 246, 0.2); color: #3b82f6;">Fulfilled</span>' : ''}
+                        ${currentUser && req.user_id === currentUser.id ? '<span class="status-badge owner-badge">Your Request</span>' : ''}
+                        <br>
+                        <span><b>Category:</b> ${req.category}, <b>Quantity:</b> ${req.quantity}</span><br>
+                        <span><b>Description:</b> ${req.description}</span><br>
+                        <span class="timestamp">Requested: ${new Date(req.date_requested).toLocaleString()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayLedger() {
+            const ledger = document.getElementById('ledger');
+            if (!appData.ledger.length) {
+                ledger.innerHTML = '<div class="empty-state">No contributions yet.</div>';
+                return;
+            }
+            ledger.innerHTML = appData.ledger.map(entry => `
+                <div class="ledger-item">
+                    <b>${entry.donor_name}</b> contributed <b>${entry.amount}</b> (${entry.resource_type}) to <b>${entry.request_name}</b> [${entry.category}]<br>
+                    <span class="timestamp">${new Date(entry.date_created).toLocaleString()} (${entry.match_type} Match)</span>
+                </div>
+            `).join('');
+        }
+
+        // Filter requests
+        function filterRequests() {
+            const search = document.getElementById('requestSearch').value.trim().toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const urgency = document.getElementById('urgencyFilter').value;
+
+            let filtered = appData.requests.filter(req => {
+                let match = true;
+                if (search) {
+                    match = req.name.toLowerCase().includes(search) ||
+                            req.category.toLowerCase().includes(search) ||
+                            req.description.toLowerCase().includes(search);
+                }
+                if (match && category) match = req.category === category;
+                if (match && urgency) match = req.urgency === urgency;
+                return match;
+            });
+
+            displayRequests(filtered);
+        }
+
+        // Update stats
+        function updateStats() {
+            document.getElementById('donorCount').textContent = appData.donors.length;
+            document.getElementById('requestCount').textContent = appData.requests.length;
+            document.getElementById('matchedCount').textContent = appData.ledger.length;
+            document.getElementById('contributionCount').textContent = appData.ledger.reduce((sum, entry) => sum + (entry.amount_num || 1), 0);
+        }
+
+        // Update selects for matching
+        function updateSelects() {
+            const donorSelect = document.getElementById('donorSelect');
+            const requestSelect = document.getElementById('requestSelect');
+            
+            if (donorSelect) {
+                donorSelect.innerHTML = appData.donors.map(d => 
+                    `<option value="${d.id}">${d.name} (${d.resource_type})</option>`
+                ).join('');
+            }
+            
+            if (requestSelect) {
+                requestSelect.innerHTML = appData.requests
+                    .filter(r => !r.fulfilled)
+                    .map(r => `<option value="${r.id}">${r.name} (${r.category})</option>`)
+                    .join('');
+            }
+        }
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (sectionId === 'home') {
+                updateStats();
+            } else if (sectionId === 'matching') {
+                updateSelects();
+                displayLedger();
+            }
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        }
+
+        // Initialize app when page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
